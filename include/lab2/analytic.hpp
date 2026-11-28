@@ -24,14 +24,14 @@ struct Branch
     if (pos)
       al = std::sqrt(q / k);
   }
-  double P(double t) const { return pos ? f / q : -f * t * t / (2 * k); }
-  double dP(double t) const { return pos ? 0.0 : -f * t / k; }
-  double C(double t) const { return pos ? std::cosh(al * t) : 1.0; }
-  double dC(double t) const { return pos ? al * std::sinh(al * t) : 0.0; }
-  double S(double t) const { return pos ? std::sinh(al * t) : t; }
-  double dS(double t) const { return pos ? al * std::cosh(al * t) : 1.0; }
-  double val(double t) const { return P(t) + A * C(t) + B * S(t); }
-  double dval(double t) const { return dP(t) + A * dC(t) + B * dS(t); }
+  [[nodiscard]] double P(double t) const { return pos ? f / q : -f * t * t / (2 * k); }
+  [[nodiscard]] double dP(double t) const { return pos ? 0.0 : -f * t / k; }
+  [[nodiscard]] double C(double t) const { return pos ? std::cosh(al * t) : 1.0; }
+  [[nodiscard]] double dC(double t) const { return pos ? al * std::sinh(al * t) : 0.0; }
+  [[nodiscard]] double S(double t) const { return pos ? std::sinh(al * t) : t; }
+  [[nodiscard]] double dS(double t) const { return pos ? al * std::cosh(al * t) : 1.0; }
+  [[nodiscard]] double val(double t) const { return P(t) + A * C(t) + B * S(t); }
+  [[nodiscard]] double dval(double t) const { return dP(t) + A * dC(t) + B * dS(t); }
 };
 
 // Analytic solution of the test problem. t = x on [0, xi), t = 1 - x on (xi, 1].
@@ -41,15 +41,16 @@ struct Branch
 struct Analytic
 {
   double xi;
-  Branch L, R;
+  Branch Left;
+  Branch Right;
 
   Analytic(double xi_, const model_task1::Boundaries& boundaries, const TestConstants& c);
 
-  double operator()(double x) const { return x < xi ? L.val(x) : R.val(1 - x); }
-  double flux_left() const { return -L.k * L.dval(xi); }     // w(xi-0)
-  double flux_right() const { return R.k * R.dval(1 - xi); } // w(xi+0)
-  double u_left() const { return L.val(xi); }
-  double u_right() const { return R.val(1 - xi); }
+  double operator()(double x) const { return x < xi ? Left.val(x) : Right.val(1 - x); }
+  [[nodiscard]] double flux_left() const { return -Left.k * Left.dval(xi); }       // w(xi-0)
+  [[nodiscard]] double flux_right() const { return Right.k * Right.dval(1 - xi); } // w(xi+0)
+  [[nodiscard]] double u_left() const { return Left.val(xi); }
+  [[nodiscard]] double u_right() const { return Right.val(1 - xi); }
 
   // report section 2: the formulas with their coefficients and the checks
   void describe() const;
