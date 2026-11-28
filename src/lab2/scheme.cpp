@@ -31,9 +31,9 @@ struct EndRow
 };
 
 EndRow
-end_row(const BoundaryConditions& condition, double a_edge, double h, double Q, double F, bool left)
+endRow(const BoundaryConditions& condition, double edge, double h, double Q, double F, bool left)
 {
-  const double flow = a_edge / h;
+  const double flow = edge / h;
   return std::visit(
     overloaded{
       [](const DirichletBoundary& bc) -> EndRow { return { .kappa = 0.0, .mu = bc.mu }; },
@@ -49,35 +49,51 @@ end_row(const BoundaryConditions& condition, double a_edge, double h, double Q, 
     condition);
 }
 
+// Classical approximation of the boundary condition (first order, no half cell):
+//   left : u'(a) ~ (v_1 - v_0)/h,  k = k(a)
+//   right: u'(b) ~ (v_n - v_{n-1})/h,  k = k(b)
+// with w = -k u':  flux   w = M              Robin  w = -gamma (u - theta) on the left,
+//                                                   w = -gamma (theta - u) on the right.
+EndRow
+endRowClassic(const BoundaryConditions& condition, double k_end, double h, bool left)
+{
+  const double flow = k_end / h;
+  return std::visit(
+    overloaded{
+      [](const DirichletBoundary& bc) -> EndRow { return { .kappa = 0.0, .mu = bc.mu }; },
+      // left: -k (v_1 - v_0)/h = M -> v_0 = v_1 + M h / k;  right: v_n = v_{n-1} - M h / k
+      [&](const FluxBoundary& bc) -> EndRow {
+        return { .kappa = 1.0, .mu = (left ? bc.M : -bc.M) / flow };
+      },
+      // k (v_1 - v_0)/h = gamma (v_0 - theta)  (and the mirrored one on the right)
+      [&](const RobinBoundary& bc) -> EndRow {
+        const double c = flow + bc.gamma;
+        return { .kappa = flow / c, .mu = bc.gamma * bc.theta / c };
+      },
+    },
+    condition);
+}
+
 } // namespace
 
+// Interior of the scheme is always the balance one, with exact (hardcoded) integrals:
+//   a_i   = h / int_{x_{i-1}}^{x_i} dx/k
+//   d_i   = (1/h) int_{x_{i-1/2}}^{x_{i+1/2}} q dx,  phi_i = (1/h) int ... f dx
+// Only the boundary rows depend on problem.approximation:
+//   Balance   : half cell [x_0, x_{1/2}] (or [x_{n-1/2}, x_n]) with exact integrals
+//   Classical : finite-difference approximation of the boundary condition
 std::vector<double>
 solve(const Problem& problem, const Grid& grid)
 {
   const std::size_t steps = grid.steps();
   const std::size_t inner = steps - 1; // unknown nodes 1 .. n-1
   const double h = grid.step();
-  const bool balance = problem.approximation == Approximation::Balance;
 
-  // a_i, i = 1..n, on the cell [x_{i-1}, x_i]
-  //   balance  : a_i = h / int dx/k   (hardcoded antiderivative, cell with xi is split)
-  //   classical: a_i = k(x_{i-1/2})
   std::vector<double> a(steps + 1, 0.0);
   for (std::size_t i = 1; i <= steps; ++i) {
-    if (balance) {
-      const auto [x0, x1] = grid.region(i - 1);
-      a.at(i) = h / problem.k.integral(x0, x1);
-    } else {
-      a.at(i) = problem.k(grid.supNode(i - 1));
-    }
+    const auto [x0, x1] = grid.region(i - 1);
+    a.at(i) = h / problem.k.integral(x0, x1);
   }
-
-  // d, phi at node i over its balance cell [xl, xr]
-  //   balance  : (1/h) int over the cell (exact antiderivatives)
-  //   classical: q(x_i), f(x_i); at xi itself the half-sum of the one-sided limits
-  const auto coefficient = [&](const Piecewise& g, std::size_t i, double xl, double xr) {
-    return balance ? g.integral(xl, xr) / h : g.at_node(grid.node(i));
-  };
 
   // thomas::thomas: A_i y_{i-1} - C_i y_i + B_i y_{i+1} = -phi_i, i = 1..n-1;
   // y_0 = kappa1 y_1 + mu1, y_n = kappa2 y_{n-1} + mu2
@@ -87,33 +103,36 @@ solve(const Problem& problem, const Grid& grid)
   std::vector<double> phis(inner + 2);
   for (std::size_t i = 1; i <= inner; ++i) {
     const auto [xl, xr] = grid.supRegion(i - 1); // [x_{i-1/2}, x_{i+1/2}]
-    const double d = coefficient(problem.q, i, xl, xr);
-    phis.at(i) = coefficient(problem.f, i, xl, xr);
+    const double d = problem.q.integral(xl, xr) / h;
+    phis.at(i) = problem.f.integral(xl, xr) / h;
     lower.at(i - 1) = a.at(i) / (h * h);
     upper.at(i - 1) = a.at(i + 1) / (h * h);
     diag.at(i - 1) = lower.at(i - 1) + upper.at(i - 1) + d;
   }
 
-  // end rows: half cells [x_0, x_{1/2}] and [x_{n-1/2}, x_n]
-  const auto half = [&](const Piecewise& g, std::size_t i, double x0, double x1) {
-    return balance ? g.integral(x0, x1) : 0.5 * h * g.at_node(grid.node(i));
-  };
-  const double xa = grid.node(0);
-  const double xb = grid.node(steps);
-  const double xa_half = grid.supNode(0);
-  const double xb_half = grid.supNode(steps - 1);
-  const EndRow left = end_row(problem.boundaries.left,
-                              a.at(1),
-                              h,
-                              half(problem.q, 0, xa, xa_half),
-                              half(problem.f, 0, xa, xa_half),
-                              true);
-  const EndRow right = end_row(problem.boundaries.right,
-                               a.at(steps),
-                               h,
-                               half(problem.q, steps, xb_half, xb),
-                               half(problem.f, steps, xb_half, xb),
-                               false);
+  EndRow left{};
+  EndRow right{};
+  if (problem.approximation == Approximation::Balance) {
+    const double xa = grid.node(0);
+    const double xb = grid.node(steps);
+    const double xa_half = grid.supNode(0);
+    const double xb_half = grid.supNode(steps - 1);
+    left = endRow(problem.boundaries.left,
+                  a.at(1),
+                  h,
+                  problem.q.integral(xa, xa_half),
+                  problem.f.integral(xa, xa_half),
+                  true);
+    right = endRow(problem.boundaries.right,
+                   a.at(steps),
+                   h,
+                   problem.q.integral(xb_half, xb),
+                   problem.f.integral(xb_half, xb),
+                   false);
+  } else {
+    left = endRowClassic(problem.boundaries.left, problem.k(grid.node(0)), h, true);
+    right = endRowClassic(problem.boundaries.right, problem.k(grid.node(steps)), h, false);
+  }
   phis.front() = left.mu;
   phis.back() = right.mu;
   return thomas::thomas(lower, upper, diag, phis, left.kappa, right.kappa);

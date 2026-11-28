@@ -26,7 +26,7 @@ orderCheckGrids(double xi)
     const double d = std::fabs(a - b);
     return std::min(d, 1 - d);
   };
-  std::vector<int> ns(40);
+  std::vector<int> ns{ 40 };
   for (unsigned k = 1; k < 5; ++k) {
     const unsigned nominal = 40U << k;
     double best_score = 1e9;
