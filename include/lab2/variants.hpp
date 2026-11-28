@@ -40,7 +40,7 @@ public:
   // value at a grid node: at x = xi itself the half-sum of the one-sided limits
   [[nodiscard]] double at_node(double x) const;
   // exact integral of g (of 1/g for k) over [x0, x1], split at xi: no quadrature
-  [[nodiscard]] double integral(double x0, double x1) const;
+  [[nodiscard]] double integral(double xl, double xr) const;
 };
 
 // Constants of the test problem: one-sided limits of the coefficients at xi.
@@ -69,8 +69,8 @@ struct Variant
 
 enum class Approximation : std::int8_t
 {
-  Classical, // a_i = k(x_{i-1/2}), d_i = q(x_i), phi_i = f(x_i)
-  Balance,   // a_i, d_i, phi_i from exact integrals over the cells
+  Classical, // classical boundary approximation
+  Balance,   // balance method approximation
 };
 
 // The coefficients are already glued together at xi.
