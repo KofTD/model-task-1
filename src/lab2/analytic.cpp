@@ -26,7 +26,7 @@ struct EndEquation
 };
 
 EndEquation
-end_equation(const BoundaryConditions& condition, const Branch& piece, bool left)
+endEquation(const BoundaryConditions& condition, const Branch& piece, bool left)
 {
   const double p0 = piece.P(0);
   const double dp0 = piece.dP(0);
@@ -97,8 +97,8 @@ Analytic::Analytic(double xi_, const model_task1::Boundaries& boundaries, const 
 {
   const double tL = xi;
   const double tR = 1 - xi;
-  const EndEquation left = end_equation(boundaries.left, Left, true);
-  const EndEquation right = end_equation(boundaries.right, Right, false);
+  const EndEquation left = endEquation(boundaries.left, Left, true);
+  const EndEquation right = endEquation(boundaries.right, Right, false);
   // unknowns: A_L, B_L, A_R, B_R
   //   end conditions: alpha A + beta B = delta on each side
   //   u continuous:   P_L + A_L C_L + B_L S_L = P_R + A_R C_R + B_R S_R         (at xi)
