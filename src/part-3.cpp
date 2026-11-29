@@ -16,13 +16,12 @@
 namespace {
 
 void
-printOrderTable(int table,
-                std::string_view title,
+printOrderTable(std::string_view title,
                 std::string_view column,
                 const std::vector<int>& ns,
                 const std::function<double(int)>& error)
 {
-  std::println("\n---- {}: проверка порядка (таблица {}) ----", title, table);
+  std::println("\n---- {}: проверка порядка ----", title);
   std::println("{:>8} {:>14} {:>12} {:>9}", "n", column, "eps_prev/eps", "порядок");
   double prev = 0;
   double sum_p = 0;
@@ -62,8 +61,8 @@ main(int argc, char* argv[])
   lab2::printVariantHeader(var);
   const std::vector<int> ns = { 100, 200, 400, 800, 1600 };
   printOrderTable(
-    3, "Тестовая задача", "eps1", ns, [&](int n) { return lab2::testError(test, exact, n).value; });
+    "Тестовая задача", "eps1", ns, [&](int n) { return lab2::testError(test, exact, n).value; });
   printOrderTable(
-    4, "Основная задача", "eps2", ns, [&](int n) { return lab2::mainError(problem, n).value; });
+    "Основная задача", "eps2", ns, [&](int n) { return lab2::mainError(problem, n).value; });
   return 0;
 }

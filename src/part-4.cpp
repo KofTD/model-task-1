@@ -26,7 +26,7 @@ main(int argc, char** argv)
   const lab2::Analytic exact = lab2::analytic_solution(var);
 
   lab2::printVariantHeader(var);
-  std::println("---- Таблица 6: широкий диапазон n ----");
+  std::println("---- Таблица: широкий диапазон n ----");
   std::println(
     "{:>9} {:>14} {:>14} {:>7} {:>10} {:>10}", "n", "eps1", "eps2", "lg n", "-lg eps1", "-lg eps2");
 
