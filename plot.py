@@ -118,8 +118,8 @@ if w is not None:
         x0,
         w["mlg_eps1"][0] + 2 * (x0 - x0[0]),
         "k:",
-        lw=1,
-        label="наклон 2 (второй порядок)",
+        lw=3,
+        label="наклон второго порядка",
     )
     ax.set(
         xlabel=r"$\lg n$",
