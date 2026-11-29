@@ -38,9 +38,21 @@ if t is not None:
     # u(x) and v(x) on one plot
     fig, ax = plt.subplots(figsize=(7, 4.5))
     ax.plot(
-        t["x"], t["u"], "-", lw=2.5, color="tab:blue", label=r"$u(x)$ — аналитическое"
+        t["x"],
+        t["u"],
+        "-",
+        lw=2.5,
+        color="tab:blue",
+        label=r"$u(x)$ — аналитическое",
     )
-    ax.plot(t["x"], t["v"], "--", lw=1.5, color="tab:red", label=r"$v(x)$ — численное")
+    ax.plot(
+        t["x"],
+        t["v"],
+        "--",
+        lw=1.5,
+        color="tab:orange",
+        label=r"$v(x)$ — численное",
+    )
     ax.set(xlabel="x", ylabel="u, v", title=f"Тестовая задача, n = {len(t) - 1}")
     ax.grid(alpha=0.3)
     ax.legend()
@@ -61,7 +73,14 @@ if m is not None:
     # v(x) and v2(x) on one plot
     fig, ax = plt.subplots(figsize=(7, 4.5))
     ax.plot(m["x"], m["v"], "-", lw=2.5, color="tab:blue", label=r"$v(x)$, шаг h")
-    ax.plot(m["x"], m["v2"], "--", lw=1.5, color="tab:red", label=r"$v_2(x)$, шаг h/2")
+    ax.plot(
+        m["x"],
+        m["v2"],
+        "--",
+        lw=1.5,
+        color="tab:orange",
+        label=r"$v_2(x)$, шаг h/2",
+    )
     ax.set(xlabel="x", ylabel=r"$v$, $v_2$", title=f"Основная задача, n = {len(m) - 1}")
     ax.grid(alpha=0.3)
     ax.legend()
