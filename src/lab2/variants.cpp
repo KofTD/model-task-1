@@ -87,7 +87,7 @@ variants()
       // limits at xi = 1/2: k1 = e^0, q2 = sin(pi/2), f1 = cos(pi/2), f2 = e^0
       .test = { .k1 = 1.0, .k2 = 1.0, .q1 = 2.0, .q2 = 1.0, .f1 = 0.0, .f2 = 1.0 },
       .main_boundaries =
-        Boundaries::make(RobinBoundary::make(2.0, 1.0), DirichletBoundary::make(2.0)),
+        Boundaries::make(RobinBoundary::make(2.0, 1.0), DirichletBoundary::make(1.0)),
       .test_boundaries = Boundaries::make(FluxBoundary::make(0.0), DirichletBoundary::make(1.0)),
     },
   };
