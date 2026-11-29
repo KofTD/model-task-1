@@ -23,8 +23,7 @@ printOrderTable(int table,
                 const std::function<double(int)>& error)
 {
   std::println("\n---- {}: проверка порядка (таблица {}) ----", title, table);
-  std::println(
-    "{:>8} {:>14} {:>12} {:>12} {:>9}", "n", column, "eps_prev/eps", "(n/n_prev)^2", "порядок");
+  std::println("{:>8} {:>14} {:>12} {:>9}", "n", column, "eps_prev/eps", "порядок");
   double prev = 0;
   double sum_p = 0;
   int prev_n = 0;
@@ -32,11 +31,11 @@ printOrderTable(int table,
   for (const int n : ns) {
     const double e = error(n);
     if (count == 0 && prev == 0) {
-      std::println("{:8} {:14.6e} {:>12} {:>12} {:>9}", n, e, "---", "---", "---");
+      std::println("{:8} {:14.6e} {:>12} {:>9}", n, e, "---", "---");
     } else {
       const double growth = static_cast<double>(n) / prev_n;
       const double p = std::log(prev / e) / std::log(growth);
-      std::println("{:8} {:14.6e} {:12.4f} {:12.4f} {:9.4f}", n, e, prev / e, growth * growth, p);
+      std::println("{:8} {:14.6e} {:12.4f} {:9.4f}", n, e, prev / e, p);
       sum_p += p;
       ++count;
     }
@@ -63,8 +62,8 @@ main(int argc, char* argv[])
   lab2::printVariantHeader(var);
   const std::vector<int> ns = { 100, 200, 400, 800, 1600 };
   printOrderTable(
-    4, "Тестовая задача", "eps1", ns, [&](int n) { return lab2::testError(test, exact, n).value; });
+    3, "Тестовая задача", "eps1", ns, [&](int n) { return lab2::testError(test, exact, n).value; });
   printOrderTable(
-    5, "Основная задача", "eps2", ns, [&](int n) { return lab2::mainError(problem, n).value; });
+    4, "Основная задача", "eps2", ns, [&](int n) { return lab2::mainError(problem, n).value; });
   return 0;
 }
