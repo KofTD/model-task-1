@@ -60,7 +60,7 @@ variants()
       .k = Piecewise(XI,
                      {
                        .value = FN(std::exp(half - x)),
-                       .primitive = FN(std::exp(x - half)), // - 1/K(x)
+                       .primitive = FN(std::exp(x - half)), // integral -1/k(x)
                      },
                      {
                        .value = FN(1.0),
@@ -88,7 +88,7 @@ variants()
       .test = { .k1 = 1.0, .k2 = 1.0, .q1 = 2.0, .q2 = 1.0, .f1 = 0.0, .f2 = 1.0 },
       .main_boundaries =
         Boundaries::make(RobinBoundary::make(2.0, 1.0), DirichletBoundary::make(2.0)),
-      .test_boundaries = Boundaries::make(FluxBoundary::make(1.0), DirichletBoundary::make(1.0)),
+      .test_boundaries = Boundaries::make(FluxBoundary::make(0.0), DirichletBoundary::make(1.0)),
     },
   };
 #undef FN
