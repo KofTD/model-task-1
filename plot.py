@@ -72,7 +72,7 @@ if m is not None:
     ax.plot(m["x"], m["diff"], "-o", ms=2, lw=1)
     ax.set(
         xlabel="x_i",
-        ylabel="v(x_i) − v2(x_2i)",
+        ylabel="v(x_i) - v2(x_2i)",
         title="Разность численных решений в общих узлах",
     )
     ax.grid(alpha=0.3)
@@ -82,8 +82,8 @@ if w is not None:
     # wide range of n: -lg(eps) vs lg(n)
     fig, ax = plt.subplots(figsize=(7, 4.5))
     ok1, ok2 = w["eps1"] > 0, w["eps2"] > 0
-    ax.plot(w["lgn"][ok1], w["mlg_eps1"][ok1], "-o", label="тестовая задача: −lg ε₁")
-    ax.plot(w["lgn"][ok2], w["mlg_eps2"][ok2], "-s", label="основная задача: −lg ε₂")
+    ax.plot(w["lgn"][ok1], w["mlg_eps1"][ok1], "-o", label="тестовая задача: -lg ε₁")
+    ax.plot(w["lgn"][ok2], w["mlg_eps2"][ok2], "-s", label="основная задача: -lg ε₂")
     x0 = np.array([w["lgn"].min(), w["lgn"].min() + 2.0])
     ax.plot(
         x0,
