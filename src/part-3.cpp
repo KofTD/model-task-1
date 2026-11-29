@@ -12,7 +12,6 @@
 #include "analytic.hpp"
 #include "report.hpp"
 #include "scheme.hpp"
-#include "study.hpp"
 
 namespace {
 
@@ -62,7 +61,7 @@ main(int argc, char* argv[])
   const lab2::Analytic exact = lab2::analytic_solution(var);
 
   lab2::printVariantHeader(var);
-  const std::vector<int> ns = lab2::orderCheckGrids(var.xi);
+  const std::vector<int> ns = { 100, 200, 400, 800, 1600 };
   printOrderTable(
     4, "Тестовая задача", "eps1", ns, [&](int n) { return lab2::testError(test, exact, n).value; });
   printOrderTable(

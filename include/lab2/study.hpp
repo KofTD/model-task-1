@@ -18,12 +18,6 @@ struct Found
 Found
 findN(const std::function<double(int)>& error, double eps = EPS, int n0 = 10);
 
-// n for the order check (tables 4, 5): 5 grids, about doubling from n = 40. If xi
-// is not a node, the error constant depends on where xi sits inside its cell, so
-// n is tuned to keep frac(n * xi) fixed; for a nodal xi this is exactly 40, 80, ...
-std::vector<int>
-orderCheckGrids(double xi);
-
 // n of table 6
 const std::vector<int>&
 wide_range_grids();
